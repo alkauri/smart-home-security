@@ -1,0 +1,22 @@
+{
+  "folders": [
+    { "name": "Root (Infra)", "path": "." },
+    { "name": "Backend (Elysia)", "path": "backend" },
+    { "name": "Firmware (ESP32)", "path": "firmware" }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.pio": true
+    },
+    "editor.formatOnSave": true
+  },
+  "extensions": {
+    "recommendations": [
+      "oven.bun-vscode",
+      "ms-azuretools.vscode-docker",
+      "platformio.platformio-ide",
+      "ms-vscode.cpptools"
+    ]
+  }
+}

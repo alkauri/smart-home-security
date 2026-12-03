@@ -1,0 +1,34 @@
+defaultEntryPoints:
+  - http
+  - https
+
+entryPoints:
+  http:
+    address: ":80"
+    http:
+      redirections:
+        entrypoint:
+          to: https
+          permanent: true
+  https:
+    address: ":443"
+
+certificatesResolvers:
+  myresolver:
+    acme:
+      email: admin@example.com
+      storage: acme.json
+      tlsChallenge: {}
+
+api:
+  insecure: true
+
+providers:
+  docker:
+    endpoint: "unix:///var/run/docker.sock"
+    exposedbydefault: false
+    network: smart-home_default
+
+certificates:
+  - certFile: /traefik/certs/cert.pem
+    keyFile: /traefik/certs/key.pem

@@ -1,0 +1,161 @@
+openapi: 3.1.0
+info:
+  title: Smart Home Security API
+  version: 1.0.0
+  description: IoT Smart Home Security System API - ESP32 + Elysia + InfluxDB + Grafana
+servers:
+  - url: http://localhost:3000
+    description: Local development server
+  - url: https://api.smarthome.example.com
+    description: Production server (HTTPS)
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Cek apakah backend service sedang jalan
+      operationId: healthCheck
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+  /api/system/mode:
+    get:
+      summary: Baca mode sistem
+      description: Mendapatkan mode ARMED/DISARMED sistem keamanan
+      operationId: getSystemMode
+      security:
+        - apiKey: []
+      responses:
+        '200':
+          description: Mode berhasil dibaca
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mode:
+                    type: string
+                    enum: [ARMED, DISARMED]
+        '401':
+          description: Unauthorized - invalid or missing x-device-key
+        '422':
+          description: Invalid mode value
+    post:
+      summary: Tulis mode sistem
+      description: Mengubah mode sistem menjadi ARMED atau DISARMED
+      operationId: setSystemMode
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - mode
+              properties:
+                mode:
+                  type: string
+                  enum: [ARMED, DISARMED]
+                  description: Mode sistem baru
+      responses:
+        '200':
+          description: Mode berhasil diupdate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mode:
+                    type: string
+                    enum: [ARMED, DISARMED]
+        '401':
+          description: Unauthorized
+        '422':
+          description: Validasi gagal
+  /api/telemetry:
+    post:
+      summary: Kirim telemetri sensor
+      description: Mengirim data sensor (PIR/reed) ke backend. Data akan disimpan ke InfluxDB.
+      operationId: postTelemetry
+      security:
+        - apiKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TelemetryPayload'
+      responses:
+        '201':
+          description: Telemetry berhasil diterima
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accepted:
+                    type: boolean
+        '401':
+          description: Unauthorized - invalid x-device-key
+        '422':
+          description: Payload validasi gagal
+        '503':
+          description: InfluxDB storage unavailable
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      bearerFormat: SHA256-hash-of-device-api-key
+  schemas:
+    TelemetryPayload:
+      type: object
+      required:
+        - deviceId
+        - zone
+        - sensorType
+        - triggered
+      properties:
+        deviceId:
+          type: string
+          minLength: 1
+          maxLength: 64
+          pattern: '^[a-zA-Z0-9_-]+$'
+          description: ID device unik (misal: esp32-01)
+        zone:
+          type: string
+          minLength: 1
+          maxLength: 32
+          pattern: '^[a-zA-Z0-9_-]+$'
+          description: Zone/nama area (misal: front_door)
+        sensorType:
+          type: string
+          enum: [pir, reed]
+          description: Tipe sensor
+        triggered:
+          type: boolean
+          description: Apakah sensor terdeteksi tertrigger
+        rssi:
+          type: integer
+          minimum: -120
+          maximum: 0
+          description: Signal strength RSSI dalam dBm (opsional)
+    SystemMode:
+      type: object
+      required:
+        - mode
+      properties:
+        mode:
+          type: string
+          enum: [ARMED, DISARMED]
+          description: Mode sistem keamanan
+security:
+  - apiKey: []

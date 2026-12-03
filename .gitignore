@@ -1,0 +1,16 @@
+# Env & Secrets
+.env
+*.local
+firmware/include/secrets.h
+
+# Dependencies & Build
+node_modules/
+backend/dist/
+backend/data/
+firmware/.pio/
+.vscode/.history/
+
+# OS / Logs
+.DS_Store
+Thumbs.db
+*.log
